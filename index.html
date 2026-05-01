@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>💕 Juego del Amor - Para Naida Daniela 💕</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Poppins', 'Quicksand', system-ui, sans-serif;
+            background: linear-gradient(135deg, #ffe6f0 0%, #ffcce0 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Corazones flotantes */
+        .floating-heart {
+            position: fixed;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.35;
+            animation: floatHeart 14s infinite ease-in-out;
+            font-size: 18px;
+        }
+
+        @keyframes floatHeart {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-45px) rotate(15deg); }
+        }
+
+        /* Contenedor principal */
+        .game-wrapper {
+            max-width: 750px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.96);
+            border-radius: 65px;
+            padding: 1.8rem;
+            box-shadow: 0 25px 50px rgba(255, 80, 120, 0.25);
+            position: relative;
+            z-index: 2;
+            backdrop-filter: blur(5px);
+            border: 2px solid rgba(255, 120, 160, 0.5);
+        }
+
+        /* Header romántico */
+        .game-header {
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .game-header h1 {
+            font-size: 2rem;
+            color: #d43f6b;
+            text-shadow: 2px 2px 0 #ffe0ea;
+        }
+
+        .game-header .name {
+            font-size: 1.4rem;
+            color: #b83b5e;
+            font-weight: 600;
+            margin: 0.3rem 0;
+            letter-spacing: 1px;
+        }
+
+        .heart-decoration {
+            font-size: 1.5rem;
+            letter-spacing: 8px;
+            margin: 0.5rem 0;
+            color: #ff6b8b;
+        }
+
+        /* Panel de juego */
+        .game-panel {
+            background: #fff5f8;
+            border-radius: 45px;
+            padding: 1.2rem;
+            margin-bottom: 1.2rem;
+        }
+
+        /* Estadísticas */
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            background: linear-gradient(135deg, #ffb8ce, #ff9bb8);
+            padding: 0.8rem 1.5rem;
+            border-radius: 50px;
+            margin-bottom: 1.5rem;
+            color: white;
+            font-weight: bold;
+        }
+
+        .stat-item {
+            font-size: 1rem;
+        }
+
+        .stat-item span {
+            font-size: 1.4rem;
+            font-weight: bold;
+            background: white;
+            color: #d43f6b;
+            padding: 0.2rem 0.6rem;
+            border-radius: 30px;
+            margin-left: 0.5rem;
+        }
+
+        /* Grid del juego */
+        .memory-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.8rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .memory-card {
+            aspect-ratio: 1;
+            background: linear-gradient(145deg, #ff8aae, #ff6b93);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 2.5rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 18px rgba(0,0,0,0.1);
+        }
+
+        .memory-card.flipped {
+            background: linear-gradient(145deg, #fff0f3, #ffe4ea);
+            cursor: default;
+            transform: scale(0.97);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+
+        .memory-card.matched {
+            background: linear-gradient(145deg, #b8e0c2, #a0d4ac);
+            cursor: default;
+            opacity: 0.85;
+            transform: scale(0.95);
+        }
+
+        .memory-card:hover:not(.flipped):not(.matched) {
+            transform: scale(1.03);
+            box-shadow: 0 12px 22px rgba(255, 80, 120, 0.3);
+        }
+
+        /* Mensaje de estado */
+        .game-message {
+            text-align: center;
+            background: #ffeef3;
+            border-radius: 35px;
+            padding: 0.9rem;
+            margin-bottom: 1rem;
+            font-size: 1rem;
+            color: #b83b5e;
+            font-weight: 500;
+            border: 1px solid #ffc0d0;
+        }
+
+        /* Botones */
+        .btn-group {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            background: #d43f6b;
+            border: none;
+            padding: 0.7rem 1.8rem;
+            border-radius: 45px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 1rem;
+        }
+
+        .btn:hover {
+            background: #b83258;
+            transform: scale(1.02);
+        }
+
+        /* Modal de victoria */
+        .victory-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.75);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .victory-content {
+            background: linear-gradient(135deg, #fff5f8, #ffeef3);
+            padding: 2rem;
+            border-radius: 55px;
+            text-align: center;
+            max-width: 400px;
+            animation: bounceIn 0.5s ease;
+            border: 3px solid #ff8aae;
+        }
+
+        @keyframes bounceIn {
+            0% { transform: scale(0.7); opacity: 0; }
+            80% { transform: scale(1.02); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .victory-content h2 {
+            color: #d43f6b;
+            font-size: 1.8rem;
+            margin-bottom: 0.8rem;
+        }
+
+        .victory-content .special-name {
+            font-size: 1.3rem;
+            color: #b83b5e;
+            margin: 0.5rem 0;
+            font-weight: 600;
+        }
+
+        .victory-content p {
+            color: #9e4a63;
+            margin: 1rem 0;
+            font-size: 1.1rem;
+        }
+
+        .victory-content .hearts {
+            font-size: 2.5rem;
+            margin: 1rem 0;
+            letter-spacing: 5px;
+        }
+
+        /* Responsive */
+        @media (max-width: 550px) {
+            .game-wrapper {
+                padding: 1rem;
+            }
+            .memory-grid {
+                gap: 0.5rem;
+            }
+            .memory-card {
+                font-size: 1.8rem;
+            }
+            .game-header h1 {
+                font-size: 1.5rem;
+            }
+            .game-header .name {
+                font-size: 1.1rem;
+            }
+            .stat-item {
+                font-size: 0.8rem;
+            }
+            .stat-item span {
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div id="floating-hearts-container"></div>
+
+<div class="game-wrapper">
+    <div class="game-header">
+        <div class="heart-decoration">💖 💕 💗 💓 💝</div>
+        <h1>✨ Juego del Amor ✨</h1>
+        <div class="name">Para: Naida Daniela Trosell Flores</div>
+        <div class="heart-decoration">💘 💞 💖 💕 💗</div>
+    </div>
+
+    <div class="game-panel">
+        <div class="stats">
+            <div class="stat-item">💫 Intentos: <span id="attempts">0</span></div>
+            <div class="stat-item">💑 Parejas: <span id="pairsMatched">0</span>/<span id="totalPairs">8</span></div>
+            <div class="stat-item">⭐ Nivel: <span id="level">1</span>/3</div>
+        </div>
+
+        <div class="memory-grid" id="memoryGrid"></div>
+
+        <div class="game-message" id="gameMessage">
+            💖 ¡Encuentra todas las parejas de corazones y detalles de amor! 💖
+        </div>
+
+        <div class="btn-group">
+            <button class="btn" id="resetBtn">🔄 Reiniciar</button>
+            <button class="btn" id="nextLevelBtn" style="display:none;">💕 Siguiente Nivel 💕</button>
+        </div>
+    </div>
+</div>
+
+<div id="victoryModal" class="victory-modal">
+    <div class="victory-content">
+        <div class="hearts">💖 💕 💗 💓 💝</div>
+        <h2>🎉 ¡FELICIDADES, NAIDA! 🎉</h2>
+        <div class="special-name">✨ Naida Daniela Trosell Flores ✨</div>
+        <p>💫 Has completado todos los niveles 💫</p>
+        <p>💝 Eres el amor más bonito de mi vida 💝</p>
+        <p>🌟 Gracias por ser tan especial 🌟</p>
+        <div class="hearts">💘 💞 💖 💕 💗</div>
+        <button class="btn" id="closeVictoryBtn">💖 Jugar de nuevo 💖</button>
+    </div>
+</div>
+
+<script>
+    // ========== CONFIGURACIÓN DEL JUEGO ==========
+    // Niveles con emojis románticos y de amor
+    const levelsData = {
+        1: {
+            name: "Corazones y Besos",
+            emojis: ["💖", "💕", "💗", "💓", "💘", "💞", "💝", "💟"]
+        },
+        2: {
+            name: "Detalles de Amor",
+            emojis: ["💋", "💌", "💑", "👩‍❤️‍👨", "💏", "❤️", "🧡", "💛"]
+        },
+        3: {
+            name: "Amor Eterno",
+            emojis: ["✨", "⭐", "💖", "💕", "💗", "💓", "💝", "💞"]
+        }
+    };
+
+    let currentLevel = 1;
+    let cards = [];
+    let flippedCards = [];
+    let matchedPairs = 0;
+    let attempts = 0;
+    let lockBoard = false;
+    let totalPairs = 8;
+
+    // Elementos DOM
+    const memoryGrid = document.getElementById('memoryGrid');
+    const attemptsSpan = document.getElementById('attempts');
+    const pairsMatchedSpan = document.getElementById('pairsMatched');
+    const levelSpan = document.getElementById('level');
+    const gameMessage = document.getElementById('gameMessage');
+    const nextLevelBtn = document.getElementById('nextLevelBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const victoryModal = document.getElementById('victoryModal');
+    const closeVictoryBtn = document.getElementById('closeVictoryBtn');
+
+    // Inicializar nivel
+    function initLevel(level) {
+        currentLevel = level;
+        levelSpan.textContent = currentLevel;
+        totalPairs = 8;
+        
+        // Crear cartas (cada emoji tiene 2 cartas)
+        const levelEmojis = levelsData[level].emojis;
+        let newCards = [];
+        levelEmojis.forEach((emoji, idx) => {
+            newCards.push({ id: idx * 2, emoji: emoji, flipped: false, matched: false });
+            newCards.push({ id: idx * 2 + 1, emoji: emoji, flipped: false, matched: false });
+        });
+        
+        // Mezclar cartas
+        cards = shuffleArray(newCards);
+        flippedCards = [];
+        matchedPairs = 0;
+        attempts = 0;
+        lockBoard = false;
+        
+        updateStats();
+        renderGrid();
+        
+        gameMessage.innerHTML = '💖 ¡Voltea las cartas y encuentra las parejas del amor! 💖';
+        nextLevelBtn.style.display = 'none';
+        
+        // Resetear contadores visuales
+        pairsMatchedSpan.textContent = matchedPairs;
+        attemptsSpan.textContent = attempts;
+    }
+    
+    function shuffleArray(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+        return array;
+    }
+    
+    function renderGrid() {
+        memoryGrid.innerHTML = '';
+        cards.forEach((card, index) => {
+            const cardDiv = document.createElement('div');
+            cardDiv.className = 'memory-card';
+            if (card.flipped) cardDiv.classList.add('flipped');
+            if (card.matched) cardDiv.classList.add('matched');
+            
+            if (card.flipped && !card.matched) {
+                cardDiv.textContent = card.emoji;
+            } else if (card.matched) {
+                cardDiv.textContent = '✅';
+            } else {
+                cardDiv.textContent = '?';
+            }
+            
+            cardDiv.addEventListener('click', () => onCardClick(index));
+            memoryGrid.appendChild(cardDiv);
+        });
+    }
+    
+    function onCardClick(index) {
+        if (lockBoard) return;
+        const card = cards[index];
+        if (card.flipped || card.matched) return;
+        
+        // Voltear carta
+        card.flipped = true;
+        
+        if (flippedCards.length === 0) {
+            flippedCards.push({ index, card });
+            renderGrid();
+        } else if (flippedCards.length === 1) {
+            const first = flippedCards[0];
+            flippedCards.push({ index, card });
+            renderGrid();
+            attempts++;
+            updateStats();
+            
+            // Verificar si es pareja
+            if (first.card.emoji === card.emoji) {
+                // ¡Es pareja!
+                const messages = [
+                    '💖 ¡Encontraste una pareja de amor! 💖',
+                    '💕 ¡Corazones que se unen! 💕',
+                    '💗 ¡Perfecta combinación! 💗',
+                    '💓 ¡Así es el amor verdadero! 💓'
+                ];
+                gameMessage.innerHTML = messages[Math.floor(Math.random() * messages.length)];
+                
+                // Marcar como emparejadas
+                cards[first.index].matched = true;
+                cards[index].matched = true;
+                cards[first.index].flipped = true;
+                cards[index].flipped = true;
+                matchedPairs++;
+                pairsMatchedSpan.textContent = matchedPairs;
+                flippedCards = [];
+                renderGrid();
+                
+                // Verificar si completó el nivel
+                if (matchedPairs === totalPairs) {
+                    gameMessage.innerHTML = '✨ ¡Nivel completado con mucho amor! ✨';
+                    if (currentLevel < 3) {
+                        nextLevelBtn.style.display = 'inline-block';
+                        gameMessage.innerHTML += ' 💕 ¡Prepárate para el siguiente nivel! 💕';
+                    } else {
+                        // Victoria total
+                        setTimeout(() => {
+                            victoryModal.style.display = 'flex';
+                        }, 500);
+                    }
+                } else {
+                    setTimeout(() => {
+                        gameMessage.innerHTML = '💖 ¡Sigue así! Encuentra más parejas de amor 💖';
+                    }, 800);
+                }
+            } else {
+                // No son pareja
+                const failMessages = [
+                    '😊 Sigue intentando, el amor todo lo puede',
+                    '💕 Casi lo logras, ¡una más!',
+                    '😘 No era pareja, pero sigue jugando'
+                ];
+                gameMessage.innerHTML = failMessages[Math.floor(Math.random() * failMessages.length)];
+                lockBoard = true;
+                setTimeout(() => {
+                    cards[first.index].flipped = false;
+                    cards[index].flipped = false;
+                    flippedCards = [];
+                    renderGrid();
+                    lockBoard = false;
+                    gameMessage.innerHTML = '💖 ¡Encuentra todas las parejas del corazón! 💖';
+                }, 800);
+            }
+        }
+    }
+    
+    function updateStats() {
+        attemptsSpan.textContent = attempts;
+        pairsMatchedSpan.textContent = matchedPairs;
+    }
+    
+    function nextLevel() {
+        if (currentLevel < 3) {
+            currentLevel++;
+            initLevel(currentLevel);
+        }
+    }
+    
+    function resetGame() {
+        initLevel(1);
+    }
+    
+    function closeModalAndReset() {
+        victoryModal.style.display = 'none';
+        resetGame();
+    }
+    
+    // Eventos
+    resetBtn.addEventListener('click', resetGame);
+    nextLevelBtn.addEventListener('click', nextLevel);
+    closeVictoryBtn.addEventListener('click', closeModalAndReset);
+    
+    // Crear corazones flotantes decorativos
+    function createFloatingHearts() {
+        const container = document.getElementById('floating-hearts-container');
+        const hearts = ['💖', '💕', '💗', '💓', '💘', '💞', '💝', '💟', '❤️', '🧡'];
+        for (let i = 0; i < 45; i++) {
+            let heart = document.createElement('div');
+            heart.classList.add('floating-heart');
+            heart.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+            heart.style.fontSize = (Math.random() * 28 + 12) + 'px';
+            heart.style.left = Math.random() * 100 + '%';
+            heart.style.top = Math.random() * 100 + '%';
+            heart.style.animationDuration = (Math.random() * 12 + 9) + 's';
+            heart.style.animationDelay = Math.random() * 8 + 's';
+            container.appendChild(heart);
+        }
+    }
+    
+    // Iniciar juego
+    createFloatingHearts();
+    initLevel(1);
+</script>
+</body>
+</html>
